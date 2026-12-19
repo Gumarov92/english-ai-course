@@ -1,0 +1,77 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ИИ-курс английского</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
+    input, select, textarea, button { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0 14px; font-size: 16px; }
+    button { background: #111827; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+    #output { white-space: pre-wrap; background: #f3f4f6; padding: 16px; border-radius: 8px; min-height: 80px; }
+  </style>
+</head>
+<body>
+  <h1>ИИ-курс английского</h1>
+
+  <label>Код доступа</label>
+  <input id="code" placeholder="Например: ENG01" />
+
+  <label>Уровень</label>
+  <select id="level">
+    <option value="A1">A1 — с нуля</option>
+    <option value="A2">A2 — базовый</option>
+    <option value="B1">B1 — средний</option>
+    <option value="B2">B2 — выше среднего</option>
+  </select>
+
+  <label>Тема урока</label>
+  <input id="topic" value="Present Simple в повседневной речи" />
+
+  <button onclick="run('lesson')">Сгенерировать урок</button>
+
+  <label>Ваш ответ на задания</label>
+  <textarea id="answer" rows="4" placeholder="Напишите ответы здесь..."></textarea>
+  <button onclick="run('check')">Проверить ответы с ИИ</button>
+
+  <div id="output">Здесь появится урок и разбор ошибок.</div>
+
+  <script>
+    let lastLesson = "";
+    async function run(mode) {
+      const out = document.getElementById("output");
+      out.textContent = "ИИ готовит ответ...";
+      try {
+        const res = await fetch("/.netlify/functions/english-course", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode,
+            code: document.getElementById("code").value,
+            level: document.getElementById("level").value,
+            topic: document.getElementById("topic").value,
+            answer: document.getElementById("answer").value,
+            task: lastLesson
+          })
+        });
+        const raw = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          out.textContent = `Ошибка сервера (HTTP ${res.status}): ${raw.slice(0, 200)}`;
+          return;
+        }
+        if (!res.ok) {
+          out.textContent = "Ошибка: " + (data.error || "неизвестная");
+          return;
+        }
+        if (mode === "lesson") lastLesson = data.text;
+        out.textContent = data.text;
+      } catch (e) {
+        out.textContent = "Ошибка сети: " + e.message;
+      }
+    }
+  </script>
+</body>
+</html>
