@@ -22,7 +22,8 @@
     return Response.json({ error: "Неверный код доступа" }, { status: 401 });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+
   if (!apiKey) {
     return Response.json({ error: "Не задан GEMINI_API_KEY в Netlify" }, { status: 500 });
   }
