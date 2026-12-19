@@ -56,7 +56,7 @@ export default async (req) => {
     if (!targetCode) {
       return Response.json({ error: "Введите код для сброса" }, { status: 400 });
     }
-    const store = getStore("code-locks");
+    const store = getStore({ name: "code-locks", consistency: "strong" });
     await store.delete(targetCode);
     return Response.json({ ok: true });
   }
@@ -99,7 +99,7 @@ export default async (req) => {
     );
   }
 
-  const store = getStore("code-locks");
+  const store = getStore({ name: "code-locks", consistency: "strong" });
   const lock = (await store.get(cleanCode, { type: "json" })) || {};
   if (lock.webDeviceId && lock.webDeviceId !== cleanDevice) {
     return Response.json(
