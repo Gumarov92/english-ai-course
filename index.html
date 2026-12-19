@@ -161,6 +161,7 @@
       pickDay();
     }
 
+    let deviceId = localStorage.getItem("course_device_id"); if (!deviceId) { deviceId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)); localStorage.setItem("course_device_id", deviceId); }
     let lastLesson = "";
     langSel.onchange = applyLang;
     mSel.onchange = fillDays;
@@ -178,7 +179,7 @@
           body: JSON.stringify({
             mode,
             lang: langSel.value,
-            code: cInp.value,
+            code: cInp.value, deviceId,
             level: document.getElementById("level").value,
             topic: tInp.value,
             answer: document.getElementById("answer").value,
