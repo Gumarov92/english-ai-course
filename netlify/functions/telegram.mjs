@@ -138,7 +138,7 @@ export default async (req) => {
     return new Response("OK");
   }
 
-  const store = getStore("code-locks");
+  const store = getStore({ name: "code-locks", consistency: "strong" });
   const lock = (await store.get(cleanCode, { type: "json" })) || {};
   const currentTg = String(chatId);
   if (lock.tgChatId && lock.tgChatId !== currentTg) {
