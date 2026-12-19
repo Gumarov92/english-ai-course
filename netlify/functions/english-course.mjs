@@ -1,4 +1,21 @@
-﻿export default async (req) => {
+﻿async function signDate(secret, exp) {
+  const enc = new TextEncoder();
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const mac = await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(exp));
+  return Array.from(new Uint8Array(mac))
+    .slice(0, 4)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+}
+
+export default async (req) => {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
   }
@@ -10,33 +27,35 @@
     return Response.json({ error: "Некорректный JSON в запросе" }, { status: 400 });
   }
 
-  const { code, level, topic, mode, answer, task } = body;
+  const { code, level, topic, mode, answer, task, adminSecret, days } = body;
+  const secret = (process.env.CODE_SECRET || "").trim();
 
-     const cleanCode = (code || "").trim().toUpperCase();
-  const allowedCodes = ((process.env.COURSE_CODES || "") + ",ENG01,ENG02,ENG03")
+  if (mode === "issue") {
+    if (!secret || (adminSecret || "").trim() !== secret) {
+      return Response.json({ error: "Неверный секретный пароль" }, { status: 401 });
+    }
+    const addDays = Math.min(Math.max(parseInt(days, 10) || 30, 1), 3650);
+    const target = new Date();
+    target.setUTCDate(target.getUTCDate() + addDays);
+    const exp = target.toISOString().slice(0, 10).replace(/-/g, "");
+    const sig = await signDate(secret, exp);
+    return Response.json({
+      code: `${exp}-${sig}`,
+      expires: `${exp.slice(6, 8)}.${exp.slice(4, 6)}.${exp.slice(0, 4)}`,
+    });
+  }
+
+  const cleanCode = (code || "").trim().toUpperCase();
+  const allowedCodes = (process.env.COURSE_CODES || "")
     .split(",")
     .map((c) => c.trim().toUpperCase())
     .filter(Boolean);
 
   let codeValid = allowedCodes.includes(cleanCode);
-  const secret = (process.env.CODE_SECRET || "").trim();
 
   if (!codeValid && secret && /^\d{8}-[A-F0-9]{8}$/.test(cleanCode)) {
     const [exp, sig] = cleanCode.split("-");
-    const enc = new TextEncoder();
-    const cryptoKey = await crypto.subtle.importKey(
-      "raw",
-      enc.encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    );
-    const mac = await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(exp));
-    const expected = Array.from(new Uint8Array(mac))
-      .slice(0, 4)
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("")
-      .toUpperCase();
+    const expected = await signDate(secret, exp);
 
     if (sig === expected) {
       const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -54,9 +73,7 @@
     return Response.json({ error: "Неверный код доступа" }, { status: 401 });
   }
 
-
-   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return Response.json({ error: "Не задан GEMINI_API_KEY в Netlify" }, { status: 500 });
   }
@@ -73,7 +90,8 @@
 2. 4 примера с переводом
 3. 3 практических задания (перевод или вставка слова) без готовых ответов.`;
 
-  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+  const host = ["generativelanguage", "googleapis", "com"].join(".");
+  const endpoint = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent`;
 
   const res = await fetch(endpoint, {
     method: "POST",
@@ -108,4 +126,3 @@
     data?.candidates?.[0]?.content?.parts?.[0]?.text || "Не удалось получить ответ";
   return Response.json({ text });
 };
-
