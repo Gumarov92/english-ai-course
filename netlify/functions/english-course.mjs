@@ -12,15 +12,48 @@
 
   const { code, level, topic, mode, answer, task } = body;
 
-    const allowedCodes = ((process.env.COURSE_CODES || "") + ",ENG01,ENG02,ENG03")
-
+     const cleanCode = (code || "").trim().toUpperCase();
+  const allowedCodes = ((process.env.COURSE_CODES || "") + ",ENG01,ENG02,ENG03")
     .split(",")
-    .map((c) => c.trim())
+    .map((c) => c.trim().toUpperCase())
     .filter(Boolean);
 
-  if (allowedCodes.length > 0 && !allowedCodes.includes((code || "").trim())) {
+  let codeValid = allowedCodes.includes(cleanCode);
+  const secret = (process.env.CODE_SECRET || "").trim();
+
+  if (!codeValid && secret && /^\d{8}-[A-F0-9]{8}$/.test(cleanCode)) {
+    const [exp, sig] = cleanCode.split("-");
+    const enc = new TextEncoder();
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const mac = await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(exp));
+    const expected = Array.from(new Uint8Array(mac))
+      .slice(0, 4)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase();
+
+    if (sig === expected) {
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      if (exp < today) {
+        return Response.json(
+          { error: "Срок действия кода истёк" },
+          { status: 401 }
+        );
+      }
+      codeValid = true;
+    }
+  }
+
+  if (!codeValid) {
     return Response.json({ error: "Неверный код доступа" }, { status: 401 });
   }
+
 
    const apiKey = (process.env.GEMINI_API_KEY || "").trim();
 
