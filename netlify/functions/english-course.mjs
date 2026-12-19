@@ -1,3 +1,5 @@
+import { getStore } from "@netlify/blobs";
+
 async function signDate(secret, exp) {
   const enc = new TextEncoder();
   const cryptoKey = await crypto.subtle.importKey(
@@ -24,10 +26,11 @@ export default async (req) => {
   try {
     body = await req.json();
   } catch {
-    return Response.json({ error: "Некорректный JSON в запросе" }, { status: 400 });
+    return Response.json({ error: "Bad JSON" }, { status: 400 });
   }
 
-  const { code, level, topic, mode, answer, task, adminSecret, days } = body;
+  const { code, level, topic, mode, answer, task, adminSecret, days, lang, deviceId } = body;
+  const isKk = lang === "kk";
   const secret = (process.env.CODE_SECRET || "").trim();
 
   if (mode === "issue") {
@@ -45,6 +48,19 @@ export default async (req) => {
     });
   }
 
+  if (mode === "reset") {
+    if (!secret || (adminSecret || "").trim() !== secret) {
+      return Response.json({ error: "Неверный секретный пароль" }, { status: 401 });
+    }
+    const targetCode = (code || "").trim().toUpperCase();
+    if (!targetCode) {
+      return Response.json({ error: "Введите код для сброса" }, { status: 400 });
+    }
+    const store = getStore("code-locks");
+    await store.delete(targetCode);
+    return Response.json({ ok: true });
+  }
+
   const cleanCode = (code || "").trim().toUpperCase();
   const allowedCodes = (process.env.COURSE_CODES || "")
     .split(",")
@@ -56,12 +72,11 @@ export default async (req) => {
   if (!codeValid && secret && /^\d{8}-[A-F0-9]{8}$/.test(cleanCode)) {
     const [exp, sig] = cleanCode.split("-");
     const expected = await signDate(secret, exp);
-
     if (sig === expected) {
       const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
       if (exp < today) {
         return Response.json(
-          { error: "Срок действия кода истёк" },
+          { error: isKk ? "Кодтың жарамдылық мерзімі аяқталды" : "Срок действия кода истёк" },
           { status: 401 }
         );
       }
@@ -70,89 +85,67 @@ export default async (req) => {
   }
 
   if (!codeValid) {
-    return Response.json({ error: "Неверный код доступа" }, { status: 401 });
+    return Response.json(
+      { error: isKk ? "Қолжетімділік коды қате" : "Неверный код доступа" },
+      { status: 401 }
+    );
+  }
+
+  const cleanDevice = String(deviceId || "").trim().slice(0, 80);
+  if (!cleanDevice) {
+    return Response.json(
+      { error: isKk ? "Бетті жаңартып, қайта көріңіз" : "Обновите страницу (Ctrl+F5) и попробуйте снова" },
+      { status: 400 }
+    );
+  }
+
+  const store = getStore("code-locks");
+  const lock = (await store.get(cleanCode, { type: "json" })) || {};
+  if (lock.webDeviceId && lock.webDeviceId !== cleanDevice) {
+    return Response.json(
+      {
+        error: isKk
+          ? "Бұл код басқа құрылғыға байланған"
+          : "Этот код уже привязан к другому устройству",
+      },
+      { status: 403 }
+    );
+  }
+  if (!lock.webDeviceId) {
+    lock.webDeviceId = cleanDevice;
+    await store.setJSON(cleanCode, lock);
   }
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
-    return Response.json({ error: "Не задан GEMINI_API_KEY в Netlify" }, { status: 500 });
+    return Response.json({ error: "Не задан GEMINI_API_KEY" }, { status: 500 });
   }
 
-  const prompt =
-    mode === "check"
-      ? `Ты преподаватель английского языка. Уровень ученика: ${level}.
-Задание: ${task}
-Ответ ученика: ${answer}
-Проверь работу как после полноценного 45-минутного занятия на русском языке:
-1. Разбери каждый пункт по порядку: верно или ошибка, исправленный вариант и естественный разговорный вариант.
-2. Объясни правило простыми словами там, где были ошибки.
-3. Отдельно оцени мини-сочинение / свободный ответ (грамматика, выбор слов, порядок слов) и перепиши его более естественно.
-4. Дай 3 коротких добивочных упражнения именно на те места, где ученик ошибся.
-5. Поставь итоговый балл и напиши, что повторить перед следующим уроком.`
-      : `Ты преподаватель английского языка. Составь полноценный урок на 45 минут самостоятельной работы на русском языке для уровня ${level} по теме "${topic}".
-Не сокращай разделы и не пиши готовые ответы к заданиям. Используй заголовки ### и укажи время на каждый этап:
-
-### 1. Разминка (5 минут)
-5 простых вопросов по теме на русском и английском, чтобы включиться в занятие, и короткая подсказка, как отвечать.
-
-### 2. Словарь урока (7 минут)
-15 полезных слов и устойчивых фраз по теме: слово — примерное произношение кириллицей — перевод — живое предложение с переводом.
-
-### 3. Подробный разбор грамматики и логики (10 минут)
-Объясни тему простыми словами: утверждение, отрицание, общий и специальный вопросы, слова-маркеры, исключения и 4 частые ошибки русскоязычных учеников (неправильно -> правильно и почему).
-
-### 4. Примеры из жизни (5 минут)
-12 предложений разного типа (утверждения, отрицания, вопросы, разговорные фразы) с переводом.
-
-### 5. Текст для чтения и диалог (6 минут)
-Короткий связный текст (8–10 предложений) и диалог на 8 реплик по теме с переводом и 3 вопросами на понимание смысла (без готовых ответов).
-
-### 6. Большая практика (9 минут, без готовых ответов)
-Дай 15 пронумерованных заданий:
-- 1–5: раскрой скобки или вставь нужное слово
-- 6–10: переведи с русского на английский
-- 11–13: найди и исправь ошибку в предложении
-- 14–15: составь вопрос к выделенному слову.
-
-### 7. Выход в речь (3 минуты)
-Дай 1 задание на мини-рассказ (5–6 предложений о себе по теме урока) с опорой из 4 стартовых фраз, чтобы ученик отправил все ответы вместе на проверку.`;
+  const prompt = isKk
+    ? mode === "check"
+      ? `Сен ағылшын тілі мұғалімісің. Деңгей: ${level}. Тапсырма: ${task}. Оқушы жауабы: ${answer}. Жұмысты толық қазақ тілінде тексер: әр тармақты талда, қателерді түсіндір, табиғи нұсқасын бер, 3 бекіту жаттығуын және қорытынды баға қой.`
+      : `Сен ағылшын тілі мұғалімісің. ${level} деңгейіне "${topic}" тақырыбы бойынша 45 минуттық толық сабақты қазақ тілінде құрастыр (дайын жауапсыз): 1. Сергіту (5 мин, 5 сұрақ), 2. Сөздік (7 мин, 15 сөз: оқылуы, аудармасы, мысал), 3. Грамматика (10 мин, ереже және 4 жиі қате), 4. Мысалдар (5 мин, 12 сөйлем), 5. Мәтін және 8 реплика диалог (6 мин, 3 сұрақ), 6. Практика (9 мин, 15 тапсырма), 7. Сөйлеуге шығу (3 мин, 5-6 сөйлемдік әңгіме).`
+    : mode === "check"
+      ? `Ты преподаватель английского языка. Уровень: ${level}. Задание: ${task}. Ответ ученика: ${answer}. Проверь работу подробно на русском языке: разбери каждый пункт, объясни ошибки, дай естественный вариант, 3 добивочных упражнения и итоговый балл.`
+      : `Ты преподаватель английского языка. Составь полноценный урок на 45 минут на русском языке для уровня ${level} по теме "${topic}" (без готовых ответов): 1. Разминка (5 мин, 5 вопросов), 2. Словарь (7 мин, 15 слов с произношением кириллицей, переводом и примером), 3. Грамматика (10 мин, правило и 4 частые ошибки), 4. Примеры из жизни (5 мин, 12 предложений), 5. Текст и диалог на 8 реплик (6 мин, 3 вопроса), 6. Большая практика (9 мин, 15 заданий), 7. Выход в речь (3 мин, мини-рассказ на 5-6 предложений).`;
 
   const host = ["generativelanguage", "googleapis", "com"].join(".");
   const endpoint = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent`;
-
   const res = await fetch(endpoint, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        maxOutputTokens: 4096,
-      },
+      generationConfig: { maxOutputTokens: 4096 },
     }),
   });
 
-  const raw = await res.text();
-  let data = {};
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return Response.json(
-      { error: `Ответ не JSON (HTTP ${res.status}): ${raw.slice(0, 200)}` },
-      { status: 500 }
-    );
-  }
-
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    return Response.json(
-      { error: data?.error?.message || `Ошибка запроса к ИИ (HTTP ${res.status})` },
-      { status: 500 }
-    );
+    return Response.json({ error: data?.error?.message || `HTTP ${res.status}` }, { status: 500 });
   }
 
-  const text =
-    data?.candidates?.[0]?.content?.parts?.[0]?.text || "Не удалось получить ответ";
-  return Response.json({ text });
+  const candidate = (data.candidates || [])[0];
+  const part = ((candidate && candidate.content && candidate.content.parts) || [])[0];
+  return Response.json({ text: (part && part.text) || "Не удалось получить ответ" });
 };
