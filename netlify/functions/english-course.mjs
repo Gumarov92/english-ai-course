@@ -57,8 +57,18 @@ export default async (req) => {
       return Response.json({ error: "Введите код для сброса" }, { status: 400 });
     }
     const store = getStore({ name: "code-locks", consistency: "strong" });
-    await store.delete(targetCode);
+    await store.delete(`${targetCode}__web`);
+    await store.delete(`${targetCode}__tg`);
     return Response.json({ ok: true });
+  }
+
+  if (mode === "debug") {
+    const store = getStore({ name: "code-locks", consistency: "strong" });
+    const k = `${(code || "").trim().toUpperCase()}__web`;
+    const before = await store.get(k);
+    await store.set(k, "probe-123");
+    const after = await store.get(k);
+    return Response.json({ k, before, after, typeofAfter: typeof after });
   }
 
   const cleanCode = (code || "").trim().toUpperCase();
@@ -99,7 +109,7 @@ export default async (req) => {
     );
   }
 
-    const store = getStore({ name: "code-locks", consistency: "strong" });
+  const store = getStore({ name: "code-locks", consistency: "strong" });
   const lockKey = `${cleanCode}__web`;
   const savedDevice = await store.get(lockKey);
   if (savedDevice && savedDevice !== cleanDevice) {
@@ -115,7 +125,6 @@ export default async (req) => {
   if (!savedDevice) {
     await store.set(lockKey, cleanDevice);
   }
-
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
