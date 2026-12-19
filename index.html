@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI English Course - 365</title>
+  <title>ИИ-курс английского — 365 дней</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 28px auto; padding: 0 16px 40px; line-height: 1.6; color: #111827; background: #f9fafb; }
@@ -22,20 +22,29 @@
   <div class="card">
     <h1 id="title">ИИ-курс английского (365 дней)</h1>
     <label id="lblLang">Язык обучения / Оқыту тілі</label>
-    <select id="lang"><option value="ru">Русский</option><option value="kk">Қазақша</option></select>
+    <select id="lang">
+      <option value="ru">Русский</option>
+      <option value="kk">Қазақша</option>
+    </select>
     <label id="lblCode">Код доступа</label>
     <input id="code" placeholder="20270118-BE1A1D8E" />
     <label id="lblLevel">Уровень</label>
-    <select id="level"><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option></select>
+    <select id="level">
+      <option value="A1">A1</option>
+      <option value="A2">A2</option>
+      <option value="B1">B1</option>
+      <option value="B2">B2</option>
+    </select>
     <label id="lblMonth">Месяц курса (1–12)</label>
     <select id="month"></select>
     <label id="lblDay">День курса (1–365)</label>
     <select id="day"></select>
-    <label id="lblTopic">Тема урока</label>
+    <label id="lblTopic">Тема урока (можно вписать и свою)</label>
     <input id="topic" />
     <div class="row">
       <button type="button" id="btnLesson">Сгенерировать урок</button>
       <button type="button" id="btnSpeak" class="secondary">Озвучить английские фразы</button>
+      <button type="button" id="btnVideo" class="secondary">Видеоурок на YouTube</button>
     </div>
   </div>
   <div class="card">
@@ -46,46 +55,94 @@
   <div id="output">Здесь появится урок и разбор ошибок.</div>
   <script>
     const ui = {
-      ru: { title: "ИИ-курс английского (365 дней)", code: "Код доступа", level: "Уровень", month: "Месяц курса (1–12)", day: "День курса (1–365)", topic: "Тема урока (можно вписать и свою)", lesson: "Сгенерировать урок", speak: "Озвучить английские фразы", answer: "Ваш ответ на задания", check: "Проверить ответы с ИИ", wait: "ИИ готовит ответ...", empty: "Здесь появится урок и разбор ошибок.", dayWord: "День" },
-      kk: { title: "ЖИ ағылшын курсы (365 күн)", code: "Қолжетімділік коды", level: "Деңгей", month: "Курс айы (1–12)", day: "Курс күні (1–365)", topic: "Сабақ тақырыбы (өз тақырыбыңызды жазуға болады)", lesson: "Сабақ құрастыру", speak: "Ағылшын сөйлемдерін дыбыстау", answer: "Тапсырмаларға жауабыңыз", check: "Жауапты ЖИ арқылы тексеру", wait: "ЖИ жауап дайындап жатыр...", empty: "Мұнда сабақ пен қателерді талдау шығады.", dayWord: "Күн" }
+      ru: {
+        title: "ИИ-курс английского (365 дней)",
+        code: "Код доступа",
+        level: "Уровень",
+        month: "Месяц курса (1–12)",
+        day: "День курса (1–365)",
+        topic: "Тема урока (можно вписать и свою)",
+        lesson: "Сгенерировать урок",
+        speak: "Озвучить английские фразы",
+        video: "Видеоурок на YouTube",
+        answer: "Ваш ответ на задания",
+        check: "Проверить ответы с ИИ",
+        wait: "ИИ готовит ответ...",
+        empty: "Здесь появится урок и разбор ошибок.",
+        dayWord: "День",
+        ytSuffix: " английский урок"
+      },
+      kk: {
+        title: "ЖИ ағылшын курсы (365 күн)",
+        code: "Қолжетімділік коды",
+        level: "Деңгей",
+        month: "Курс айы (1–12)",
+        day: "Курс күні (1–365)",
+        topic: "Сабақ тақырыбы (өз тақырыбыңызды жазуға болады)",
+        lesson: "Сабақ құрастыру",
+        speak: "Ағылшын сөйлемдерін дыбыстау",
+        video: "YouTube видеосабақ",
+        answer: "Тапсырмаларға жауабыңыз",
+        check: "Жауапты ЖИ арқылы тексеру",
+        wait: "ЖИ жауап дайындап жатыр...",
+        empty: "Мұнда сабақ пен қателерді талдау шығады.",
+        dayWord: "Күн",
+        ytSuffix: " ағылшын тілі сабақ"
+      }
     };
-    const m1 = ["Знакомство и to be","Present Simple: привычки","Do / does в вопросах","Артикли a, an, the","This / that / these / those","Притяжательные местоимения","Предлоги времени in, on, at","Предлоги места","There is / there are","Present Continuous","Present Simple vs Continuous","Can / can not","Much, many, some, any","Еда и кафе","Past Simple: правильные глаголы","Past Simple: неправильные глаголы","Did в вопросах и отрицаниях","Was / were","Степени сравнения","Будущее время will","Планы с going to","Should, must, have to","Present Perfect: опыт","Ever, never, already, yet","Past Simple vs Present Perfect","Аэропорт и отель","Работа и созвоны","Фразовые глаголы","Conditionals 1","Повторение 1 месяца"];
+    const m1 = ["Знакомство и глагол to be","Present Simple: привычки","Отрицания и вопросы do/does","Артикли a, an, the","Множественное число и this/that","Притяжательные местоимения","Предлоги времени in, on, at","Предлоги места","Конструкция there is / there are","Present Continuous","Present Simple vs Continuous","Глагол can / can't","Much, many, some, any","Еда, кафе и заказ","Past Simple: правильные глаголы","Past Simple: неправильные глаголы","Вопросы и отрицания в Past Simple","Was / were в прошлом","Степени сравнения прилагательных","Будущее время will","Планы с going to","Should, must, have to","Present Perfect: опыт","Ever, never, already, yet","Past Simple vs Present Perfect","Аэропорт и отель","Работа и созвоны","Фразовые глаголы на каждый день","Условные предложения 1 типа","Повторение 1 месяца и диалог"];
     const mods = [
       { title: "1: База / Негіз", list: m1 },
-      { title: "2: Быт / Тұрмыс", themes: ["Магазины","Продукты","Аренда жилья","Транспорт","Доставка","Домашние дела"] },
-      { title: "3: Путешествия / Саяхат", themes: ["Билеты","Таможня","Отель","Экскурсии","Аренда авто","Помощь в дороге"] },
+      { title: "2: Быт и город / Қала", themes: ["Магазины","Продукты","Аренда жилья","Транспорт","Доставка","Домашние дела"] },
+      { title: "3: Путешествия / Саяхат", themes: ["Билеты и рейс","Таможня","Отель","Экскурсии","Аренда авто","Помощь в поездке"] },
       { title: "4: Здоровье / Денсаулық", themes: ["Врач","Аптека","Спортзал","Питание и сон","Эмоции","Режим дня"] },
-      { title: "5: Семья / Отбасы", themes: ["Семья","Приглашения","Праздники","Вежливый спор","Поддержка","Истории из жизни"] },
+      { title: "5: Семья и друзья / Отбасы", themes: ["Семья","Приглашения","Праздники","Вежливый спор","Поддержка","Истории из жизни"] },
       { title: "6: Кино и учёба / Оқу", themes: ["Фильмы","Музыка","Книги","Курсы","Презентации","Обсуждение сюжета"] },
       { title: "7: Работа / Жұмыс", themes: ["Резюме","Собеседование","Дедлайны","Созвоны","Деловые письма","Отпуск и рост"] },
       { title: "8: Деньги / Қаржы", themes: ["Карта и переводы","Бюджет","Онлайн-покупки","Подписки","Скидки и торг","Финансовые цели"] },
       { title: "9: Технологии / Технология", themes: ["Смартфон","Соцсети","Безопасность","ИИ в работе","Удалёнка","Техподдержка"] },
-      { title: "10: Грамматика B1-B2", themes: ["Passive Voice","Reported Speech","Conditionals 2-3","Gerund vs Infinitive","Who / which / where","Might / must have"] },
+      { title: "10: Грамматика B1–B2", themes: ["Passive Voice","Reported Speech","Conditionals 2–3","Gerund vs Infinitive","Who / which / where","Might / must have"] },
       { title: "11: Фразовые глаголы", themes: ["Get и take","Make и do","Put и turn","Для работы","Идиомы о времени","Связки носителей"] },
       { title: "12: Свободная речь / Еркін сөйлеу", themes: ["Аргументация","Переговоры","Юмор и оттенки","Новости и наука","Выступления","Итоги года"] }
     ];
-    const angles = ["словарь и фразы","грамматика","живой диалог","ошибки и перевод","чтение и пересказ"];
+    const angles = ["словарь и фразы","грамматика в контексте","живой диалог","разбор ошибок и перевод","чтение и пересказ"];
     const allDays = [];
     mods.forEach((m, mi) => {
       if (m.list) m.list.forEach((t) => allDays.push({ mi, t }));
       else m.themes.forEach((th) => angles.forEach((an) => allDays.push({ mi, t: th + ": " + an })));
     });
-    ["Практикум: путешествия","Практикум: все времена","Практикум: пересказ","Практикум: перевод","Финал года: диалог"].forEach((t) => allDays.push({ mi: 11, t }));
-    let deviceId = localStorage.getItem("course_device_id");
-    if (!deviceId) {
-      deviceId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
-      localStorage.setItem("course_device_id", deviceId);
-    }
+    ["Практикум: путешествия и работа","Практикум: все времена","Практикум: пересказ","Практикум: точный перевод","Финал года: свободный диалог"].forEach((t) => allDays.push({ mi: 11, t }));
+
     const langSel = document.getElementById("lang");
     const mSel = document.getElementById("month");
     const dSel = document.getElementById("day");
     const tInp = document.getElementById("topic");
     const cInp = document.getElementById("code");
     const out = document.getElementById("output");
-    let lastLesson = "";
+
     langSel.value = localStorage.getItem("course_lang") || "ru";
     cInp.value = localStorage.getItem("course_code") || "";
     mods.forEach((m, i) => { const o = document.createElement("option"); o.value = i; o.textContent = m.title; mSel.appendChild(o); });
+
+    function applyLang() {
+      const l = ui[langSel.value] || ui.ru;
+      localStorage.setItem("course_lang", langSel.value);
+      document.documentElement.lang = langSel.value;
+      document.getElementById("title").textContent = l.title;
+      document.getElementById("lblCode").textContent = l.code;
+      document.getElementById("lblLevel").textContent = l.level;
+      document.getElementById("lblMonth").textContent = l.month;
+      document.getElementById("lblDay").textContent = l.day;
+      document.getElementById("lblTopic").textContent = l.topic;
+      document.getElementById("btnLesson").textContent = l.lesson;
+      document.getElementById("btnSpeak").textContent = l.speak;
+      document.getElementById("btnVideo").textContent = l.video;
+      document.getElementById("lblAnswer").textContent = l.answer;
+      document.getElementById("btnCheck").textContent = l.check;
+      if (!lastLesson) out.textContent = l.empty;
+      fillDays();
+    }
+
     function pickDay() { tInp.value = dSel.value; }
     function fillDays() {
       const l = ui[langSel.value] || ui.ru;
@@ -103,28 +160,14 @@
       if (dSel.options[prev]) dSel.selectedIndex = prev;
       pickDay();
     }
-    function applyLang() {
-      const l = ui[langSel.value] || ui.ru;
-      localStorage.setItem("course_lang", langSel.value);
-      document.documentElement.lang = langSel.value;
-      document.getElementById("title").textContent = l.title;
-      document.getElementById("lblCode").textContent = l.code;
-      document.getElementById("lblLevel").textContent = l.level;
-      document.getElementById("lblMonth").textContent = l.month;
-      document.getElementById("lblDay").textContent = l.day;
-      document.getElementById("lblTopic").textContent = l.topic;
-      document.getElementById("btnLesson").textContent = l.lesson;
-      document.getElementById("btnSpeak").textContent = l.speak;
-      document.getElementById("lblAnswer").textContent = l.answer;
-      document.getElementById("btnCheck").textContent = l.check;
-      if (!lastLesson) out.textContent = l.empty;
-      fillDays();
-    }
+
+    let lastLesson = "";
     langSel.onchange = applyLang;
     mSel.onchange = fillDays;
     dSel.onchange = pickDay;
     cInp.oninput = () => localStorage.setItem("course_code", cInp.value);
     applyLang();
+
     async function run(mode) {
       const l = ui[langSel.value] || ui.ru;
       out.textContent = l.wait;
@@ -132,21 +175,34 @@
         const res = await fetch("/.netlify/functions/english-course", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode, lang: langSel.value, code: cInp.value, deviceId, level: document.getElementById("level").value, topic: tInp.value, answer: document.getElementById("answer").value, task: lastLesson })
+          body: JSON.stringify({
+            mode,
+            lang: langSel.value,
+            code: cInp.value,
+            level: document.getElementById("level").value,
+            topic: tInp.value,
+            answer: document.getElementById("answer").value,
+            task: lastLesson
+          })
         });
         const data = await res.json();
-        if (!res.ok) { out.textContent = "Ошибка: " + (data.error || res.status); return; }
-        if (mode === "lesson") lastLesson = data.text;
-        out.textContent = data.text;
-      } catch (e) { out.textContent = "Ошибка сети: " + e.message; }
-    }
-    document.getElementById("btnLesson").onclick = () => run("lesson");
-    document.getElementById("btnCheck").onclick = () => run("check");
-    document.getElementById("btnSpeak").onclick = () => {
-      const m = lastLesson.match(/[A-Za-z][A-Za-z0-9.,!? -]{4,}/g);
-      if (!m) return;
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(m.join(". "));
-      u.lang = "en-US";
-      u.rate = 0.92;
-      speechSynthesis.speak(u);
+Используйте код с осторожностью.
+if (!res.ok) { out.textContent = "Ошибка: " + (data.error || res.status); return; }
+if (mode === "lesson") lastLesson = data.text;
+out.textContent = data.text;
+} catch (e) { out.textContent = "Ошибка сети: " + e.message; }
+}
+document.getElementById("btnLesson").onclick = () => run("lesson");
+document.getElementById("btnCheck").onclick = () => run("check");
+document.getElementById("btnSpeak").onclick = () => {
+const m = lastLesson.match(/[A-Za-z][A-Za-z0-9'.,!? -]{4,}/g);
+if (!m) return;
+speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(m.join(". "));
+u.lang = "en-US";
+u.rate = 0.92;
+speechSynthesis.speak(u);
+    };
+  </script>
+</body>
+</html>
