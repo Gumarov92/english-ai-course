@@ -12,7 +12,8 @@
 
   const { code, level, topic, mode, answer, task } = body;
 
-  const allowedCodes = (process.env.COURSE_CODES || "")
+    const allowedCodes = ((process.env.COURSE_CODES || "") + ",ENG01,ENG02,ENG03")
+
     .split(",")
     .map((c) => c.trim())
     .filter(Boolean);
