@@ -99,9 +99,10 @@ export default async (req) => {
     );
   }
 
-  const store = getStore({ name: "code-locks", consistency: "strong" });
-  const lock = (await store.get(cleanCode, { type: "json" })) || {};
-  if (lock.webDeviceId && lock.webDeviceId !== cleanDevice) {
+    const store = getStore({ name: "code-locks", consistency: "strong" });
+  const lockKey = `${cleanCode}__web`;
+  const savedDevice = await store.get(lockKey);
+  if (savedDevice && savedDevice !== cleanDevice) {
     return Response.json(
       {
         error: isKk
@@ -111,10 +112,10 @@ export default async (req) => {
       { status: 403 }
     );
   }
-  if (!lock.webDeviceId) {
-    lock.webDeviceId = cleanDevice;
-    await store.setJSON(cleanCode, lock);
+  if (!savedDevice) {
+    await store.set(lockKey, cleanDevice);
   }
+
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
