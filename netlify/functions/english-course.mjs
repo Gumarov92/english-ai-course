@@ -40,7 +40,7 @@
 2. 4 примера с переводом
 3. 3 практических задания (перевод или вставка слова) без готовых ответов.`;
 
-  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
   const res = await fetch(endpoint, {
     method: "POST",
