@@ -78,24 +78,24 @@
     </select>
 
     <label>Месяц курса (1–12)</label>
-    <select id="month" onchange="fillDays()"></select>
+    <select id="month"></select>
 
     <label>День курса (1–365)</label>
-    <select id="day" onchange="pickDay()"></select>
+    <select id="day"></select>
 
     <label>Тема урока (можно вписать и свою)</label>
     <input id="topic" />
 
     <div class="row">
-      <button onclick="run('lesson')">Сгенерировать урок</button>
-      <button type="button" class="secondary" onclick="speakEnglish()">Озвучить английские фразы</button>
+      <button type="button" id="btnLesson">Сгенерировать урок</button>
+      <button type="button" id="btnSpeak" class="secondary">Озвучить английские фразы</button>
     </div>
   </div>
 
   <div class="card">
     <label>Ваш ответ на задания</label>
     <textarea id="answer" rows="4" placeholder="Напишите ответы здесь..."></textarea>
-    <button onclick="run('check')">Проверить ответы с ИИ</button>
+    <button type="button" id="btnCheck">Проверить ответы с ИИ</button>
   </div>
 
   <div id="output">Здесь появится урок и разбор ошибок.</div>
@@ -197,7 +197,7 @@
       } else {
         mod.themes.forEach((theme) => {
           angles.forEach((angle) => {
-            allDays.push({ month: mIdx, topic: `${theme}: ${angle}` });
+            allDays.push({ month: mIdx, topic: theme + ": " + angle });
           });
         });
       }
@@ -214,12 +214,18 @@
 
     const monthSelect = document.getElementById("month");
     const daySelect = document.getElementById("day");
+    const topicInput = document.getElementById("topic");
+
     modules.forEach((m, idx) => {
       const opt = document.createElement("option");
-      opt.value = idx;
+      opt.value = String(idx);
       opt.textContent = m.title;
       monthSelect.appendChild(opt);
     });
+
+    function pickDay() {
+      topicInput.value = daySelect.value;
+    }
 
     function fillDays() {
       const mIdx = Number(monthSelect.value);
@@ -228,15 +234,14 @@
         if (item.month !== mIdx) return;
         const opt = document.createElement("option");
         opt.value = item.topic;
-        opt.textContent = `День ${idx + 1}: ${item.topic}`;
+        opt.textContent = "День " + (idx + 1) + ": " + item.topic;
         daySelect.appendChild(opt);
       });
       pickDay();
     }
 
-    function pickDay() {
-      document.getElementById("topic").value = daySelect.value;
-    }
+    monthSelect.addEventListener("change", fillDays);
+    daySelect.addEventListener("change", pickDay);
     fillDays();
 
     const codeInput = document.getElementById("code");
@@ -250,12 +255,84 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
-      return esc
-        .split("\n")
-        .map((line) => {
-          const trimmed = line.trim();
-          if (trimmed === "---") return "<hr />";
-          let html = line
-            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-            .replace(/\*(.+?)\*/g, "<em>$1</em>");
-          if (trimmed.startsWith("### ")) {
+      const lines = esc.split(/\r?\n/);
+      const out = [];
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+        if (trimmed === "---") {
+          out.push("<hr />");
+          continue;
+        }
+const html = line
+.replace(/**(.+?)**/g, "$1")
+.replace(/*(.+?)*/g, "$1");
+if (trimmed.startsWith("### ")) {
+out.push("" + html.replace(/^###\s+/, "") + "");
+} else if (trimmed.startsWith("* ")) {
+out.push("• " + html.replace(/^*\s+/, "") + "");
+} else if (trimmed) {
+out.push("" + html + "");
+}
+}
+return out.join("");
+}
+let lastLesson = "";
+async function run(mode) {
+const out = document.getElementById("output");
+out.textContent = "ИИ готовит ответ...";
+try {
+const res = await fetch("/.netlify/functions/english-course", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+mode: mode,
+code: codeInput.value,
+level: document.getElementById("level").value,
+topic: topicInput.value,
+answer: document.getElementById("answer").value,
+task: lastLesson
+})
+});
+const raw = await res.text();
+let data = {};
+try {
+data = JSON.parse(raw);
+} catch {
+out.textContent = "Ошибка сервера (HTTP " + res.status + "): " + raw.slice(0, 200);
+return;
+}
+if (!res.ok) {
+out.textContent = "Ошибка: " + (data.error || "неизвестная");
+return;
+}
+if (mode === "lesson") lastLesson = data.text;
+out.innerHTML = renderMarkdown(data.text);
+} catch (e) {
+out.textContent = "Ошибка сети: " + e.message;
+}
+}
+function speakEnglish() {
+if (!("speechSynthesis" in window)) {
+alert("Этот браузер не поддерживает озвучку текста.");
+return;
+}
+const matches = lastLesson.match(/[A-Za-z][A-Za-z0-9'.,!? -]{2,}/g) || new Array();
+const chunks = matches
+.map((s) => s.trim())
+.filter((s) => s.split(/\s+/).length >= 2);
+if (!chunks.length) {
+alert("Сначала сгенерируйте урок.");
+return;
+}
+window.speechSynthesis.cancel();
+const utter = new SpeechSynthesisUtterance(chunks.join(". "));
+utter.lang = "en-US";
+utter.rate = 0.92;
+window.speechSynthesis.speak(utter);
+}
+document.getElementById("btnLesson").addEventListener("click", () => run("lesson"));
+document.getElementById("btnCheck").addEventListener("click", () => run("check"));
+document.getElementById("btnSpeak").addEventListener("click", speakEnglish);
+
+
