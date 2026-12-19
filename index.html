@@ -119,6 +119,8 @@
     const tInp = document.getElementById("topic");
     const cInp = document.getElementById("code");
     const out = document.getElementById("output");
+    let lastLesson = "";
+    let deviceId = localStorage.getItem("course_device_id"); if (!deviceId) { deviceId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)); localStorage.setItem("course_device_id", deviceId); }
 
     langSel.value = localStorage.getItem("course_lang") || "ru";
     cInp.value = localStorage.getItem("course_code") || "";
@@ -162,7 +164,6 @@
     }
 
     let deviceId = localStorage.getItem("course_device_id"); if (!deviceId) { deviceId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)); localStorage.setItem("course_device_id", deviceId); }
-    let lastLesson = "";
     langSel.onchange = applyLang;
     mSel.onchange = fillDays;
     dSel.onchange = pickDay;
