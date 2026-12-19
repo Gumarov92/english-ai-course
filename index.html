@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ИИ-курс английского — 30 дней</title>
+  <title>ИИ-курс английского — 365 дней</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -64,7 +64,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>ИИ-курс английского (30 дней)</h1>
+    <h1>ИИ-курс английского (365 дней)</h1>
 
     <label>Код доступа</label>
     <input id="code" placeholder="Например: 20270118-BE1A1D8E" />
@@ -77,10 +77,13 @@
       <option value="B2">B2 — выше среднего</option>
     </select>
 
-    <label>День курса (программа на 30 дней)</label>
+    <label>Месяц курса (1–12)</label>
+    <select id="month" onchange="fillDays()"></select>
+
+    <label>День курса (1–365)</label>
     <select id="day" onchange="pickDay()"></select>
 
-    <label>Тема урока</label>
+    <label>Тема урока (можно вписать и свою)</label>
     <input id="topic" />
 
     <div class="row">
@@ -98,12 +101,12 @@
   <div id="output">Здесь появится урок и разбор ошибок.</div>
 
   <script>
-    const plan = [
+    const firstMonth = [
       "Знакомство, приветствия и глагол to be",
       "Present Simple: привычки и распорядок дня",
       "Отрицания и вопросы в Present Simple (do / does)",
       "Артикли a, an, the простыми словами",
-      "Множественное число и указательные слова (this / that / these / those)",
+      "Множественное число и слова this / that / these / those",
       "Притяжательные местоимения (my, your, his, her, our, their)",
       "Предлоги времени (in, on, at)",
       "Предлоги места и описание комнаты",
@@ -128,21 +131,113 @@
       "Работа, созвоны и деловая переписка",
       "Полезные фразовые глаголы на каждый день",
       "Условные предложения 1 типа (If + Present, will)",
-      "Итоговое повторение и живой диалог"
+      "Итоговое повторение первого месяца и живой диалог"
     ];
 
-    const daySelect = document.getElementById("day");
-    plan.forEach((t, idx) => {
-      const opt = document.createElement("option");
-      opt.value = t;
-      opt.textContent = `День ${idx + 1}: ${t}`;
-      daySelect.appendChild(opt);
+    const modules = [
+      { title: "Месяц 1: База с нуля", topics: firstMonth },
+      {
+        title: "Месяц 2: Быт, город и покупки",
+        themes: ["Магазины и одежда", "Продукты и готовка", "Аренда квартиры", "Транспорт и навигация", "Почта, доставка и сервисы", "Соседи и домашние дела"]
+      },
+      {
+        title: "Месяц 3: Путешествия и переезды",
+        themes: ["Покупка билетов и регистрация", "Паспортный контроль и таможня", "Заселение в отель", "Экскурсии и музеи", "Аренда авто и дорога", "Нештатные ситуации в поездке"]
+      },
+      {
+        title: "Месяц 4: Здоровье, спорт и привычки",
+        themes: ["Визит к врачу и симптомы", "Аптека и лекарства", "Спортзал и тренировки", "Здоровое питание и сон", "Эмоции и самочувствие", "Режим дня и баланс"]
+      },
+      {
+        title: "Месяц 5: Общение, друзья и семья",
+        themes: ["Семья и родственники", "Дружба и приглашения", "Праздники и поздравления", "Споры и вежливое несогласие", "Комплименты и поддержка", "Рассказ историй из жизни"]
+      },
+      {
+        title: "Месяц 6: Учёба, книги и кино",
+        themes: ["Фильмы и сериалы", "Музыка и подкасты", "Книги и статьи", "Курсы и самообразование", "Экзамены и презентации", "Обсуждение сюжета и мнений"]
+      },
+      {
+        title: "Месяц 7: Работа и карьера",
+        themes: ["Резюме и опыт работы", "Собеседование и ответы на вопросы", "Планы на день и дедлайны", "Рабочие встречи и созвоны", "Деловые письма и чаты", "Зарплата, отпуск и повышение"]
+      },
+      {
+        title: "Месяц 8: Деньги, банки и сервисы",
+        themes: ["Банковская карта и переводы", "Личный бюджет и расходы", "Онлайн-покупки и возвраты", "Счета, тарифы и подписки", "Цены, скидки и торг", "Финансовые цели на год"]
+      },
+      {
+        title: "Месяц 9: Технологии и интернет",
+        themes: ["Смартфон и приложения", "Социальные сети и контент", "Безопасность и пароли", "ИИ-инструменты в работе", "Удалённая работа из дома", "Техподдержка и поломки"]
+      },
+      {
+        title: "Месяц 10: Продвинутая грамматика в речи",
+        themes: ["Страдательный залог (Passive Voice)", "Косвенная речь (Reported Speech)", "Условные предложения 2 и 3 типа", "Герундий и инфинитив (-ing / to V)", "Относительные придаточные (who / which / where)", "Модальные глаголы предположений (might / must have)"]
+      },
+      {
+        title: "Месяц 11: Фразовые глаголы и идиомы",
+        themes: ["Фразовые глаголы с get и take", "Фразовые глаголы с make и do", "Фразовые глаголы с put и turn", "Фразовые глаголы для работы", "Живые идиомы о времени и деньгах", "Разговорные связки носителей"]
+      },
+      {
+        title: "Месяц 12: Свободная речь и итоги года",
+        themes: ["Аргументация своей позиции", "Переговоры и поиск компромисса", "Юмор, ирония и оттенки смысла", "Новости, наука и будущее", "Публичные выступления", "Годовой обзор и план дальше"]
+      }
+    ];
+
+    const angles = [
+      "ключевой словарь и выражения",
+      "грамматика и конструкции в контексте",
+      "живой диалог и разговорные фразы",
+      "разбор частых ошибок и точный перевод",
+      "чтение, пересказ и свободная речь"
+    ];
+
+    const allDays = [];
+    modules.forEach((mod, mIdx) => {
+      if (mod.topics) {
+        mod.topics.forEach((t) => allDays.push({ month: mIdx, topic: t }));
+      } else {
+        mod.themes.forEach((theme) => {
+          angles.forEach((angle) => {
+            allDays.push({ month: mIdx, topic: `${theme}: ${angle}` });
+          });
+        });
+      }
     });
+
+    const extraTopics = [
+      "Большой разговорный практикум: путешествия и работа",
+      "Большой грамматический практикум: все времена в сравнении",
+      "Практикум живой речи: пересказ и аргументация",
+      "Практикум перевода с русского на естественный английский",
+      "Финальный урок года: свободный диалог на любую тему"
+    ];
+    extraTopics.forEach((t) => allDays.push({ month: 11, topic: t }));
+
+    const monthSelect = document.getElementById("month");
+    const daySelect = document.getElementById("day");
+    modules.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = m.title;
+      monthSelect.appendChild(opt);
+    });
+
+    function fillDays() {
+      const mIdx = Number(monthSelect.value);
+      daySelect.innerHTML = "";
+      allDays.forEach((item, idx) => {
+        if (item.month !== mIdx) return;
+        const opt = document.createElement("option");
+        opt.value = item.topic;
+        opt.textContent = `День ${idx + 1}: ${item.topic}`;
+        daySelect.appendChild(opt);
+      });
+      pickDay();
+    }
 
     function pickDay() {
       document.getElementById("topic").value = daySelect.value;
     }
-    pickDay();
+    fillDays();
 
     const codeInput = document.getElementById("code");
     codeInput.value = localStorage.getItem("course_code") || "";
@@ -164,70 +259,3 @@
             .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
             .replace(/\*(.+?)\*/g, "<em>$1</em>");
           if (trimmed.startsWith("### ")) {
-            return `<h3>${html.replace(/^###\s+/, "")}</h3>`;
-          }
-          if (trimmed.startsWith("* ")) {
-            return `<p>• ${html.replace(/^\*\s+/, "")}</p>`;
-          }
-          return trimmed ? `<p>${html}</p>` : "";
-        })
-        .join("");
-    }
-
-    let lastLesson = "";
-    async function run(mode) {
-      const out = document.getElementById("output");
-      out.textContent = "ИИ готовит ответ...";
-      try {
-        const res = await fetch("/.netlify/functions/english-course", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode,
-            code: codeInput.value,
-            level: document.getElementById("level").value,
-            topic: document.getElementById("topic").value,
-            answer: document.getElementById("answer").value,
-            task: lastLesson
-          })
-        });
-        const raw = await res.text();
-        let data = {};
-        try {
-          data = JSON.parse(raw);
-        } catch {
-          out.textContent = `Ошибка сервера (HTTP ${res.status}): ${raw.slice(0, 200)}`;
-          return;
-        }
-        if (!res.ok) {
-          out.textContent = "Ошибка: " + (data.error || "неизвестная");
-          return;
-        }
-        if (mode === "lesson") lastLesson = data.text;
-        out.innerHTML = renderMarkdown(data.text);
-      } catch (e) {
-        out.textContent = "Ошибка сети: " + e.message;
-      }
-    }
-
-    function speakEnglish() {
-      if (!("speechSynthesis" in window)) {
-        alert("Этот браузер не поддерживает озвучку текста.");
-        return;
-      }
-      const chunks = (lastLesson.match(/[A-Za-z][A-Za-z0-9'.,!? -]{2,}/g) || [])
-        .map((s) => s.trim())
-        .filter((s) => s.split(/\s+/).length >= 2);
-      if (!chunks.length) {
-        alert("Сначала сгенерируйте урок.");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(chunks.join(". "));
-      utter.lang = "en-US";
-      utter.rate = 0.92;
-      window.speechSynthesis.speak(utter);
-    }
-  </script>
-</body>
-</html>
