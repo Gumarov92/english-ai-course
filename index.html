@@ -1,42 +1,179 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ИИ-курс английского</title>
+  <title>ИИ-курс английского — 30 дней</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
-    input, select, textarea, button { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0 14px; font-size: 16px; }
-    button { background: #111827; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
-    #output { white-space: pre-wrap; background: #f3f4f6; padding: 16px; border-radius: 8px; min-height: 80px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 760px;
+      margin: 28px auto;
+      padding: 0 16px 40px;
+      line-height: 1.6;
+      color: #111827;
+      background: #f9fafb;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 14px; font-size: 24px; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-top: 8px; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 6px 0 10px;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-family: inherit;
+    }
+    button {
+      background: #111827;
+      color: #fff;
+      border: 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row button { flex: 1 1 200px; }
+    #output {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      min-height: 90px;
+    }
+    #output h3 { margin: 16px 0 8px; font-size: 18px; }
+    #output p { margin: 6px 0; }
+    #output hr { border: 0; border-top: 1px solid #e5e7eb; margin: 14px 0; }
   </style>
 </head>
 <body>
-  <h1>ИИ-курс английского</h1>
+  <div class="card">
+    <h1>ИИ-курс английского (30 дней)</h1>
 
-  <label>Код доступа</label>
-  <input id="code" placeholder="Например: ENG01" />
+    <label>Код доступа</label>
+    <input id="code" placeholder="Например: 20270118-BE1A1D8E" />
 
-  <label>Уровень</label>
-  <select id="level">
-    <option value="A1">A1 — с нуля</option>
-    <option value="A2">A2 — базовый</option>
-    <option value="B1">B1 — средний</option>
-    <option value="B2">B2 — выше среднего</option>
-  </select>
+    <label>Уровень</label>
+    <select id="level">
+      <option value="A1">A1 — с нуля</option>
+      <option value="A2">A2 — базовый</option>
+      <option value="B1">B1 — средний</option>
+      <option value="B2">B2 — выше среднего</option>
+    </select>
 
-  <label>Тема урока</label>
-  <input id="topic" value="Present Simple в повседневной речи" />
+    <label>День курса (программа на 30 дней)</label>
+    <select id="day" onchange="pickDay()"></select>
 
-  <button onclick="run('lesson')">Сгенерировать урок</button>
+    <label>Тема урока</label>
+    <input id="topic" />
 
-  <label>Ваш ответ на задания</label>
-  <textarea id="answer" rows="4" placeholder="Напишите ответы здесь..."></textarea>
-  <button onclick="run('check')">Проверить ответы с ИИ</button>
+    <div class="row">
+      <button onclick="run('lesson')">Сгенерировать урок</button>
+      <button type="button" class="secondary" onclick="speakEnglish()">Озвучить английские фразы</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Ваш ответ на задания</label>
+    <textarea id="answer" rows="4" placeholder="Напишите ответы здесь..."></textarea>
+    <button onclick="run('check')">Проверить ответы с ИИ</button>
+  </div>
 
   <div id="output">Здесь появится урок и разбор ошибок.</div>
 
   <script>
+    const plan = [
+      "Знакомство, приветствия и глагол to be",
+      "Present Simple: привычки и распорядок дня",
+      "Отрицания и вопросы в Present Simple (do / does)",
+      "Артикли a, an, the простыми словами",
+      "Множественное число и указательные слова (this / that / these / those)",
+      "Притяжательные местоимения (my, your, his, her, our, their)",
+      "Предлоги времени (in, on, at)",
+      "Предлоги места и описание комнаты",
+      "Конструкция there is / there are",
+      "Present Continuous: действия прямо сейчас",
+      "Сравнение Present Simple и Present Continuous",
+      "Модальный глагол can / can't (умения и просьбы)",
+      "Исчисляемые и неисчисляемые существительные (much / many / some / any)",
+      "Еда, кафе и заказ блюд",
+      "Past Simple: правильные глаголы (-ed)",
+      "Past Simple: популярные неправильные глаголы",
+      "Вопросы и отрицания в Past Simple (did)",
+      "Глагол to be в прошлом (was / were)",
+      "Степени сравнения прилагательных (bigger, the biggest)",
+      "Будущее время: will для быстрых решений",
+      "Конструкция going to для планов",
+      "Модальные глаголы советов и правил (should / must / have to)",
+      "Present Perfect: жизненный опыт (have / has + V3)",
+      "Слова-маркеры Present Perfect (ever, never, already, yet)",
+      "Сравнение Past Simple и Present Perfect",
+      "Путешествия, аэропорт и отель",
+      "Работа, созвоны и деловая переписка",
+      "Полезные фразовые глаголы на каждый день",
+      "Условные предложения 1 типа (If + Present, will)",
+      "Итоговое повторение и живой диалог"
+    ];
+
+    const daySelect = document.getElementById("day");
+    plan.forEach((t, idx) => {
+      const opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = `День ${idx + 1}: ${t}`;
+      daySelect.appendChild(opt);
+    });
+
+    function pickDay() {
+      document.getElementById("topic").value = daySelect.value;
+    }
+    pickDay();
+
+    const codeInput = document.getElementById("code");
+    codeInput.value = localStorage.getItem("course_code") || "";
+    codeInput.addEventListener("input", () => {
+      localStorage.setItem("course_code", codeInput.value);
+    });
+
+    function renderMarkdown(text) {
+      const esc = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return esc
+        .split("\n")
+        .map((line) => {
+          const trimmed = line.trim();
+          if (trimmed === "---") return "<hr />";
+          let html = line
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*(.+?)\*/g, "<em>$1</em>");
+          if (trimmed.startsWith("### ")) {
+            return `<h3>${html.replace(/^###\s+/, "")}</h3>`;
+          }
+          if (trimmed.startsWith("* ")) {
+            return `<p>• ${html.replace(/^\*\s+/, "")}</p>`;
+          }
+          return trimmed ? `<p>${html}</p>` : "";
+        })
+        .join("");
+    }
+
     let lastLesson = "";
     async function run(mode) {
       const out = document.getElementById("output");
@@ -47,7 +184,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mode,
-            code: document.getElementById("code").value,
+            code: codeInput.value,
             level: document.getElementById("level").value,
             topic: document.getElementById("topic").value,
             answer: document.getElementById("answer").value,
@@ -67,10 +204,29 @@
           return;
         }
         if (mode === "lesson") lastLesson = data.text;
-        out.textContent = data.text;
+        out.innerHTML = renderMarkdown(data.text);
       } catch (e) {
         out.textContent = "Ошибка сети: " + e.message;
       }
+    }
+
+    function speakEnglish() {
+      if (!("speechSynthesis" in window)) {
+        alert("Этот браузер не поддерживает озвучку текста.");
+        return;
+      }
+      const chunks = (lastLesson.match(/[A-Za-z][A-Za-z0-9'.,!? -]{2,}/g) || [])
+        .map((s) => s.trim())
+        .filter((s) => s.split(/\s+/).length >= 2);
+      if (!chunks.length) {
+        alert("Сначала сгенерируйте урок.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(chunks.join(". "));
+      utter.lang = "en-US";
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
     }
   </script>
 </body>
