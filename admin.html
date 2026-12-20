@@ -11,7 +11,8 @@
 <button type="button" id="bReset">Сбросить привязку КОД__web</button></div>
 <div id="out">Здесь появится новый код или статус сброса.</div>
 <script>
-const API="https://workers.dev";
+const API="https://"+["english-course","aakauntov85","workers","dev"].join(".");
+
 const $=id=>document.getElementById(id),out=$("out");
 let lastCode="";
 $("secret").value=localStorage.getItem("adm_secret")||"";
