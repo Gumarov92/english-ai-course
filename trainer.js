@@ -244,7 +244,8 @@
       load();
     };
 
-    acts.append(chk, ansBtn, rnd, nxt);
+        acts.append(ansBtn, rnd, nxt);
+
 
     wrap.append(tabs, heading, top, lines, bank, msg, acts);
   };
