@@ -200,12 +200,29 @@
     const acts = document.createElement("div");
     acts.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:wrap";
 
-    const chk = document.createElement("button");
+        const chk = document.createElement("button");
     chk.type = "button";
-    chk.textContent = kk ? "Тексеру" : "Проверить";
+    chk.textContent = kk ? "Аударманы тексеру" : "Проверить перевод";
     chk.style.cssText = "width:auto;margin:0;padding:9px 18px;background:#22c55e;color:#052e16;border:0;border-bottom:4px solid #16a34a;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer";
     chk.onclick = () => {
-      status = picked.map((x) => x.w).join(" ") === target.join(" ") ? "ok" : "no";
+      const phrase = picked.map((x) => x.w).join(" ");
+      status = phrase === target.join(" ") ? "ok" : "no";
+      const boxAns = document.getElementById("answer");
+      if (boxAns && phrase) {
+        boxAns.value = phrase;
+        boxAns.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      draw();
+    };
+
+    const ansBtn = document.createElement("button");
+    ansBtn.type = "button";
+    ansBtn.textContent = kk ? "Жауабы" : "Ответ";
+    ansBtn.style.cssText = "width:auto;margin:0;padding:9px 14px;background:#1f333d;color:#fde68a;border:2px solid #37464f;border-bottom:4px solid #37464f;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer";
+    ansBtn.onclick = () => {
+      picked = target.map((w, i) => ({ w, i }));
+      pool = (kk ? it.kkX : it.ruX).map((w, i) => ({ w, i: i + 100 }));
+      status = "no";
       draw();
     };
 
@@ -227,7 +244,8 @@
       load();
     };
 
-    acts.append(chk, rnd, nxt);
+    acts.append(chk, ansBtn, rnd, nxt);
+
     wrap.append(tabs, heading, top, lines, bank, msg, acts);
   };
 
