@@ -190,6 +190,71 @@
     body.lsa-app-open #lsa-root {
       display: none !important;
     }
+        body.lsa-app-open {
+      background-color: #071022 !important;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px) !important;
+      background-size: 36px 36px !important;
+      color: #f8fafc !important;
+      padding: 28px 32px 60px !important;
+      box-sizing: border-box !important;
+    }
+    body.lsa-app-open > *:not(#lsa-root):not(script):not(style) {
+      max-width: 1280px !important;
+      width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      background: #0f1b33 !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.18) !important;
+      border-radius: 16px !important;
+      padding: 24px 28px !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
+      box-sizing: border-box !important;
+    }
+    body.lsa-app-open label,
+    body.lsa-app-open h1,
+    body.lsa-app-open h2,
+    body.lsa-app-open h3,
+    body.lsa-app-open p,
+    body.lsa-app-open span,
+    body.lsa-app-open div {
+      color: #e2e8f0 !important;
+    }
+    body.lsa-app-open input,
+    body.lsa-app-open select,
+    body.lsa-app-open textarea {
+      background: #071022 !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      border-radius: 10px !important;
+    }
+    body.lsa-app-open button {
+      background: #f5c85b !important;
+      color: #0b1426 !important;
+      border: 0 !important;
+      border-radius: 10px !important;
+      font-weight: 800 !important;
+    }
+    #lsa-back-bar {
+      display: none;
+      max-width: 1280px !important;
+      width: 100% !important;
+      margin: 0 auto 18px !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+    body.lsa-app-open #lsa-back-bar {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #lsa-root .lsa-bubble.left { left: 4% !important; }
+    #lsa-root .lsa-bubble.right { right: 4% !important; }
+
     #lsa-root button {
       width: auto !important;
       min-width: 0 !important;
@@ -587,12 +652,25 @@
   root.id = "lsa-root";
   document.body.insertBefore(root, document.body.firstChild);
 
-  function goPlatform() {
-        document.body.classList.add("lsa-app-open");
+   const backBar = document.createElement("div");
+  backBar.id = "lsa-back-bar";
+  const backBtn = document.createElement("button");
+  backBtn.type = "button";
+  backBtn.style.padding = "10px 18px";
+  backBtn.style.cursor = "pointer";
+  backBtn.onclick = function () {
+    document.body.classList.remove("lsa-app-open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  backBar.appendChild(backBtn);
+  document.body.insertBefore(backBar, root.nextSibling);
 
-    const target = document.getElementById("gate") || document.getElementById("app") || root.nextElementSibling;
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  function goPlatform() {
+    backBtn.textContent = lang === "kk" ? "← Басты бетке" : "← На главную";
+    document.body.classList.add("lsa-app-open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
 
   function openWa(msg) {
     window.open(WA_URL + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
