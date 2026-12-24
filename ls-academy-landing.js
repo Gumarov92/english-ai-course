@@ -167,6 +167,33 @@
 
   const style = document.createElement("style");
   style.textContent = `
+      html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      background: #071022 !important;
+      overflow-x: hidden;
+    }
+    body:not(.lsa-app-open) > *:not(#lsa-root) {
+      display: none !important;
+    }
+    #lsa-root {
+      width: 100vw;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .lsa-wrap {
+      max-width: 1360px !important;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .lsa-hero {
+      min-height: calc(100vh - 82px);
+      justify-content: center;
+    }
+
     #lsa-root {
       background-color: #071022;
       background-image:
@@ -502,6 +529,8 @@
   document.body.insertBefore(root, document.body.firstChild);
 
   function goPlatform() {
+        document.body.classList.add("lsa-app-open");
+
     const target = document.getElementById("gate") || document.getElementById("app") || root.nextElementSibling;
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
