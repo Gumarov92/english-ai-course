@@ -402,19 +402,20 @@
       color: #f8fafc;
       text-decoration: none;
     }
-    .lsa-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+       .lsa-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
       background: #2563eb;
       color: #ffffff;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 20px;
       display: grid;
       place-items: center;
     }
-    .lsa-brand-name { font-weight: 800; font-size: 14px; line-height: 1.15; }
-    .lsa-brand-sub { font-size: 10.5px; color: #94a3b8; }
+    .lsa-brand-name { font-weight: 800; font-size: 20px; line-height: 1.15; }
+    .lsa-brand-sub { font-size: 13px; color: #94a3b8; }
+
     .lsa-links {
       display: flex;
       gap: 18px;
