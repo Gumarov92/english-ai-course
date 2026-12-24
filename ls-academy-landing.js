@@ -167,17 +167,36 @@
 
   const style = document.createElement("style");
   style.textContent = `
-      html, body {
+          html {
       margin: 0 !important;
       padding: 0 !important;
       width: 100% !important;
+      max-width: none !important;
+      background: #071022 !important;
+    }
+    body {
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
       min-height: 100vh !important;
       background: #071022 !important;
-      overflow-x: hidden;
+      overflow-x: hidden !important;
     }
     body:not(.lsa-app-open) > *:not(#lsa-root) {
       display: none !important;
     }
+    #lsa-root header,
+    #lsa-root section,
+    #lsa-root footer,
+    #lsa-root nav {
+      max-width: none !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
     #lsa-root {
       width: 100vw;
       min-height: 100vh;
