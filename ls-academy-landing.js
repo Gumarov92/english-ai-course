@@ -190,21 +190,20 @@
     body.lsa-app-open #lsa-root {
       display: none !important;
     }
-        body.lsa-app-open {
+            body.lsa-app-open {
       background-color: #071022 !important;
       background-image:
         linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px) !important;
       background-size: 36px 36px !important;
       color: #f8fafc !important;
-      padding: 28px 32px 60px !important;
+      padding: 24px 3vw 60px !important;
       box-sizing: border-box !important;
     }
     body.lsa-app-open > *:not(#lsa-root):not(script):not(style) {
-      max-width: 1280px !important;
       width: 100% !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
+      max-width: none !important;
+      margin: 0 auto 18px !important;
       background: #0f1b33 !important;
       color: #f8fafc !important;
       border: 1px solid rgba(148, 163, 184, 0.18) !important;
@@ -213,24 +212,43 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
       box-sizing: border-box !important;
     }
+    body.lsa-app-open > *:not(#lsa-root) div,
+    body.lsa-app-open > *:not(#lsa-root) section,
+    body.lsa-app-open > *:not(#lsa-root) article,
+    body.lsa-app-open > *:not(#lsa-root) form {
+      max-width: none !important;
+      background-color: transparent !important;
+      color: #e2e8f0 !important;
+      box-shadow: none !important;
+    }
     body.lsa-app-open label,
     body.lsa-app-open h1,
     body.lsa-app-open h2,
     body.lsa-app-open h3,
     body.lsa-app-open p,
     body.lsa-app-open span,
-    body.lsa-app-open div {
+    body.lsa-app-open small {
       color: #e2e8f0 !important;
     }
     body.lsa-app-open input,
     body.lsa-app-open select,
     body.lsa-app-open textarea {
+      width: 100% !important;
+      max-width: none !important;
       background: #071022 !important;
       color: #f8fafc !important;
-      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      border: 1px solid rgba(148, 163, 184, 0.32) !important;
       border-radius: 10px !important;
+      padding: 12px 14px !important;
     }
     body.lsa-app-open button {
+      width: auto !important;
+      min-width: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 10px 20px !important;
+      margin: 4px 8px 4px 0 !important;
       background: #f5c85b !important;
       color: #0b1426 !important;
       border: 0 !important;
@@ -239,21 +257,22 @@
     }
     #lsa-back-bar {
       display: none;
-      max-width: 1280px !important;
+    }
+    body.lsa-app-open #lsa-back-bar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
       width: 100% !important;
-      margin: 0 auto 18px !important;
+      max-width: none !important;
+      margin: 0 0 16px !important;
       padding: 0 !important;
       background: transparent !important;
       border: 0 !important;
       box-shadow: none !important;
     }
-    body.lsa-app-open #lsa-back-bar {
-      display: flex !important;
-      align-items: center;
-      justify-content: space-between;
-    }
     #lsa-root .lsa-bubble.left { left: 4% !important; }
     #lsa-root .lsa-bubble.right { right: 4% !important; }
+
 
     #lsa-root button {
       width: auto !important;
