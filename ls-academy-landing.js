@@ -167,25 +167,64 @@
 
   const style = document.createElement("style");
   style.textContent = `
-          html {
+         html, body {
       margin: 0 !important;
       padding: 0 !important;
       width: 100% !important;
+      height: 100% !important;
       max-width: none !important;
       background: #071022 !important;
     }
-    body {
-      display: block !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      width: 100% !important;
-      max-width: none !important;
-      min-height: 100vh !important;
-      background: #071022 !important;
+    body:not(.lsa-app-open) #lsa-root {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow-y: auto !important;
       overflow-x: hidden !important;
+      z-index: 99999 !important;
+      margin: 0 !important;
+      left: 0 !important;
+      top: 0 !important;
     }
-    body:not(.lsa-app-open) > *:not(#lsa-root) {
+    body.lsa-app-open #lsa-root {
       display: none !important;
+    }
+    #lsa-root button {
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      background-image: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    #lsa-root .lsa-btn-main,
+    #lsa-root .lsa-pill-gold {
+      background: #f5c85b !important;
+      color: #0b1426 !important;
+      border: 0 !important;
+    }
+    #lsa-root .lsa-btn-dark {
+      background: #0f1d38 !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.26) !important;
+    }
+    #lsa-root .lsa-login,
+    #lsa-root .lsa-teacher,
+    #lsa-root .lsa-lang button:not(.active),
+    #lsa-root .lsa-switch button:not(.active) {
+      background: transparent !important;
+      border: 0 !important;
+      color: #cbd5e1 !important;
+    }
+    #lsa-root .lsa-lang button.active,
+    #lsa-root .lsa-switch button.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border: 0 !important;
     }
     #lsa-root header,
     #lsa-root section,
@@ -196,6 +235,7 @@
       box-shadow: none !important;
       background: transparent !important;
     }
+
 
     #lsa-root {
       width: 100vw;
