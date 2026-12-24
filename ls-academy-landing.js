@@ -167,7 +167,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-      #lsa-root .lsa-links,
+      
     #lsa-root .lsa-sec {
       display: none !important;
     }
