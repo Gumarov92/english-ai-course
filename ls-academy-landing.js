@@ -190,56 +190,82 @@
     body.lsa-app-open #lsa-root {
       display: none !important;
     }
-            body.lsa-app-open {
+        html, body {
+      max-width: none !important;
+      width: 100% !important;
+      margin: 0 !important;
+    }
+    body.lsa-app-open {
       background-color: #071022 !important;
       background-image:
         linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
         linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px) !important;
       background-size: 36px 36px !important;
       color: #f8fafc !important;
-      padding: 24px 3vw 60px !important;
-      box-sizing: border-box !important;
+      padding: 24px 32px 64px !important;
+      min-height: 100vh !important;
+      max-width: none !important;
     }
-    body.lsa-app-open > *:not(#lsa-root):not(script):not(style) {
+    body.lsa-app-open > .card,
+    body.lsa-app-open > #output,
+    body.lsa-app-open > details,
+    body.lsa-app-open > #lsa-back-bar {
       width: 100% !important;
-      max-width: none !important;
+      max-width: 1180px !important;
       margin: 0 auto 18px !important;
-      background: #0f1b33 !important;
-      color: #f8fafc !important;
-      border: 1px solid rgba(148, 163, 184, 0.18) !important;
       border-radius: 16px !important;
-      padding: 24px 28px !important;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
       box-sizing: border-box !important;
     }
-    body.lsa-app-open > *:not(#lsa-root) div,
-    body.lsa-app-open > *:not(#lsa-root) section,
-    body.lsa-app-open > *:not(#lsa-root) article,
-    body.lsa-app-open > *:not(#lsa-root) form {
-      max-width: none !important;
-      background-color: transparent !important;
-      color: #e2e8f0 !important;
+    body.lsa-app-open > .card,
+    body.lsa-app-open > #output,
+    body.lsa-app-open > details,
+    body.lsa-app-open .card {
+      background: #0f1b33 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid rgba(148, 163, 184, 0.2) !important;
+      padding: 24px 28px !important;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35) !important;
+    }
+    body.lsa-app-open > #lsa-back-bar {
+      display: flex !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      border: 0 !important;
+      padding: 0 !important;
       box-shadow: none !important;
     }
     body.lsa-app-open label,
+    body.lsa-app-open summary,
     body.lsa-app-open h1,
     body.lsa-app-open h2,
     body.lsa-app-open h3,
+    body.lsa-app-open h4,
     body.lsa-app-open p,
-    body.lsa-app-open span,
-    body.lsa-app-open small {
+    body.lsa-app-open li,
+    body.lsa-app-open div {
       color: #e2e8f0 !important;
+    }
+    body.lsa-app-open #output h2,
+    body.lsa-app-open #output h3,
+    body.lsa-app-open #output h4 {
+      background: #162544 !important;
+      border-left: 4px solid #f5c85b !important;
+      color: #fde68a !important;
+    }
+    body.lsa-app-open #output strong {
+      background: rgba(245, 200, 91, 0.2) !important;
+      color: #fde68a !important;
     }
     body.lsa-app-open input,
     body.lsa-app-open select,
     body.lsa-app-open textarea {
       width: 100% !important;
-      max-width: none !important;
       background: #071022 !important;
       color: #f8fafc !important;
-      border: 1px solid rgba(148, 163, 184, 0.32) !important;
+      border: 1px solid rgba(148, 163, 184, 0.34) !important;
       border-radius: 10px !important;
       padding: 12px 14px !important;
+      margin: 6px 0 12px !important;
     }
     body.lsa-app-open button {
       width: auto !important;
@@ -247,31 +273,42 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      padding: 10px 20px !important;
-      margin: 4px 8px 4px 0 !important;
+      padding: 11px 20px !important;
+      border-radius: 10px !important;
       background: #f5c85b !important;
       color: #0b1426 !important;
       border: 0 !important;
-      border-radius: 10px !important;
       font-weight: 800 !important;
+    }
+    body.lsa-app-open button.sec {
+      background: #1d325c !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    }
+    body.lsa-app-open button.stop {
+      background: #7f1d1d !important;
+      color: #fecaca !important;
+    }
+    body.lsa-app-open .row {
+      display: flex !important;
+      gap: 10px !important;
+      flex-wrap: wrap !important;
+    }
+    body.lsa-app-open .row button,
+    body.lsa-app-open .row a {
+      flex: 1 1 180px !important;
     }
     #lsa-back-bar {
       display: none;
     }
-    body.lsa-app-open #lsa-back-bar {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: flex-start !important;
-      width: 100% !important;
-      max-width: none !important;
-      margin: 0 0 16px !important;
-      padding: 0 !important;
-      background: transparent !important;
-      border: 0 !important;
-      box-shadow: none !important;
+    #lsa-root .lsa-stage {
+      gap: 24px !important;
+      flex-wrap: wrap !important;
     }
-    #lsa-root .lsa-bubble.left { left: 4% !important; }
-    #lsa-root .lsa-bubble.right { right: 4% !important; }
+    #lsa-root .lsa-bubble {
+      position: static !important;
+    }
+
 
 
     #lsa-root button {
