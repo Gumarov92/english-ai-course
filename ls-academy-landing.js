@@ -167,6 +167,15 @@
 
   const style = document.createElement("style");
   style.textContent = `
+      #lsa-root .lsa-links,
+    #lsa-root .lsa-sec {
+      display: none !important;
+    }
+    #lsa-root .lsa-hero {
+      min-height: calc(100vh - 96px) !important;
+      padding-bottom: 16px !important;
+    }
+
          html, body {
       margin: 0 !important;
       padding: 0 !important;
