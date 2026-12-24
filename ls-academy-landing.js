@@ -761,7 +761,7 @@
               '<button type="button" data-lang="kk" class="' + (lang === "kk" ? "active" : "") + '">Қаз</button>' +
             '</div>' +
             '<button type="button" class="lsa-login" data-act="platform">' + c.login + '</button>' +
-            '<button type="button" class="lsa-pill-gold" data-act="wa">' + c.trial + '</button>' +
+            
           '</div>' +
         '</header>' +
         '<section class="lsa-hero">' +
@@ -779,6 +779,8 @@
           '<p class="lsa-sub">' + t.desc + '</p>' +
           '<div class="lsa-ctas">' +
             '<button type="button" class="lsa-btn-main" data-act="platform">' + t.primary + '</button>' +
+                  '<button type="button" class="lsa-pill-gold" data-act="wa">' + c.trial + '</button>' +
+
             '<button type="button" class="lsa-btn-dark" data-act="wa">' + t.secondary + '</button>' +
           '</div>' +
           '<button type="button" class="lsa-teacher" data-act="platform">' + c.teacher + '</button>' +
